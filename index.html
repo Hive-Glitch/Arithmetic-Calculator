@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKARI BSIT Arithmetic Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-image: url('MuchaTseBle.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; 
+        }
+        
+        .header-font {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="calculator-app" class="bg-black p-8 rounded-xl shadow-2xl max-w-lg w-full bg-opacity-90">
+        
+        <div class="mb-6">
+            <span class="text-green-300 text-lg font-bold">AKARI<sup class="text-xs ml-0.5">BSIT</sup></span>
+            <h1 class="text-green-300 header-font text-3xl mt-1 mb-6 font-normal">ARITHMETIC CALCULATOR</h1>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6">
+            
+            <div class="flex-grow">
+                
+                <label for="firstNumber" class="text-green-300 block mb-1">First number:</label>
+                <input type="number" id="firstNumber" value="0"
+                       class="input-field w-full p-2 mb-4 rounded bg-green-200 text-black text-lg focus:outline-none focus:ring-2 focus:ring-green-400">
+
+                <label for="secondNumber" class="text-green-300 block mb-1">Second number:</label>
+                <input type="number" id="secondNumber" value="0"
+                       class="input-field w-full p-2 mb-4 rounded bg-green-200 text-black text-lg focus:outline-none focus:ring-2 focus:ring-green-400">
+
+                <div class="mt-4">
+                    <label for="total" class="text-green-300 block mb-1">Total :</label>
+                    <input type="text" id="total" readonly placeholder="Result"
+                           class="w-full p-3 rounded bg-green-200 text-black text-xl font-semibold select-all">
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button class="op-button" data-op="+" title="Addition">+</button>
+                <button class="op-button" data-op="-" title="Subtraction">-</button>
+                <button class="op-button" data-op="*" title="Multiplication">*</button>
+                <button class="op-button" data-op="/" title="Division">/</button>
+                <button id="clearBtn" class="clear-button mt-4">Clear</button>
+            </div>
+        </div>
+
+        <div class="text-green-300 text-xs mt-10 opacity-75 text-right">
+            &copy; 2025 John Rich Tagle
+        </div>
+    </div>
+
+    <script>
+        const firstNumberInput = document.getElementById('firstNumber');
+        const secondNumberInput = document.getElementById('secondNumber');
+        const totalInput = document.getElementById('total');
+        const opButtons = document.querySelectorAll('.op-button');
+        const clearButton = document.getElementById('clearBtn');
+        const calculatorApp = document.getElementById('calculator-app'); 
+
+        const buttons = document.querySelectorAll('button');
+        buttons.forEach(button => {
+            button.className += " w-20 h-12 rounded-lg text-black text-2xl font-bold transition duration-150 ease-in-out shadow-md";
+            button.className += " bg-green-200 hover:bg-green-300 active:bg-green-400";
+        });
+
+        clearButton.className = "w-20 h-12 mt-4 rounded-lg bg-green-200 hover:bg-green-300 active:bg-green-400 text-black text-base font-normal transition duration-150 ease-in-out shadow-md";
+        
+        function showMessage(title, message) {
+            const modal = document.createElement('div');
+            modal.className = "fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50";
+            modal.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full text-gray-800">
+                    <h3 class="text-xl font-bold mb-2">${title}</h3>
+                    <p class="mb-4">${message}</p>
+                    <button id="modalClose" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
+                        OK
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            document.getElementById('modalClose').onclick = () => {
+                document.body.removeChild(modal);
+            };
+        }
+
+        function calculate(operation) {
+            const rawNum1 = firstNumberInput.value.trim() || '0';
+            const rawNum2 = secondNumberInput.value.trim() || '0';
+
+            if (isNaN(rawNum1) || isNaN(rawNum2)) {
+                showMessage("Input Error", "Please enter valid numbers in both fields.");
+                totalInput.value = "Invalid Input";
+                return;
+            }
+
+            const num1 = parseFloat(rawNum1);
+            const num2 = parseFloat(rawNum2);
+            let result = NaN;
+
+            switch (operation) {
+                case '+':
+                    result = num1 + num2;
+                    break;
+                case '-':
+                    result = num1 - num2;
+                    break;
+                case '*':
+                    result = num1 * num2;
+                    break;
+                case '/':
+                    if (num2 === 0) {
+                        showMessage("Error", "Division by zero is not allowed.");
+                        totalInput.value = "Error";
+                        return;
+                    }
+                    result = num1 / num2;
+                    break;
+            }
+
+            if (isNaN(result) || !isFinite(result)) {
+                totalInput.value = "Error";
+            } else {
+                const limitedResult = parseFloat(result.toFixed(16));
+                
+                totalInput.value = limitedResult.toLocaleString('en-US', {maximumFractionDigits: 16});
+            }
+        }
+
+        opButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const operation = button.getAttribute('data-op');
+                calculate(operation);
+            });
+        });
+
+        clearButton.addEventListener('click', () => {
+            firstNumberInput.value = '0';
+            secondNumberInput.value = '0';
+            totalInput.value = '';
+            firstNumberInput.focus();
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            firstNumberInput.focus();
+        });
+    </script>
+</body>
+</html>
